@@ -4,10 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>15decaab-f7a9-4c46-9ced-cd9754b81f64</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Data\" />
     <Folder Include="DTOs\" />
     <Folder Include="McpTools\" />
     <Folder Include="Services\" />
