@@ -8,9 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="DTOs\" />
     <Folder Include="McpTools\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
   <ItemGroup>
