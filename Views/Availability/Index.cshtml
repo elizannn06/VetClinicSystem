@@ -1,0 +1,93 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model VetClinicSystem.Models.ViewModels.AvailabilityPageViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+
+    string[] dayNames = { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
+    var dayItems = new[] { 1, 2, 3, 4, 5, 6, 0 }
+        .Select(d => new SelectListItem(dayNames[d], d.ToString()))
+        .ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Müsaitlik: @Model.Veterinarian.FullName</h2>
+    <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-secondary">Hekimlere Dön</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Gün</th>
+                    <th>Başlangıç</th>
+                    <th>Bitiş</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Availabilities)
+                {
+                    <tr>
+                        <td>@dayNames[(int)a.DayOfWeek]</td>
+                        <td>@a.StartTime.ToString("HH:mm")</td>
+                        <td>@a.EndTime.ToString("HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@Model.Veterinarian.Id"
+                                  asp-route-availabilityId="@a.Id" method="post"
+                                  onsubmit="return confirm('Bu aralık silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Availabilities.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted">Henüz müsaitlik aralığı eklenmedi.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Yeni Aralık Ekle</h5>
+                <form asp-action="Add" asp-route-id="@Model.Veterinarian.Id" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewAvailability.DayOfWeek" class="form-label">Gün</label>
+                        <select asp-for="NewAvailability.DayOfWeek" asp-items="dayItems" class="form-select"></select>
+                        <span asp-validation-for="NewAvailability.DayOfWeek" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewAvailability.StartTime" class="form-label">Başlangıç Saati</label>
+                        <input asp-for="NewAvailability.StartTime" type="time" class="form-control" />
+                        <span asp-validation-for="NewAvailability.StartTime" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewAvailability.EndTime" class="form-label">Bitiş Saati</label>
+                        <input asp-for="NewAvailability.EndTime" type="time" class="form-control" />
+                        <span asp-validation-for="NewAvailability.EndTime" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

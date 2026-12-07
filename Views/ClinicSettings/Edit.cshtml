@@ -1,0 +1,61 @@
+﻿@model VetClinicSystem.DTOs.ClinicSettingsDto
+@{
+    ViewData["Title"] = "Klinik Ayarları";
+
+    string[] dayNames = { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
+    var dayOrder = new[] { 1, 2, 3, 4, 5, 6, 0 };
+}
+
+<h2 class="mb-3">Klinik Ayarları</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Klinik Adı</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="OpenTime" class="form-label">Açılış Saati</label>
+                    <input asp-for="OpenTime" type="time" class="form-control" />
+                    <span asp-validation-for="OpenTime" class="text-danger"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="CloseTime" class="form-label">Kapanış Saati</label>
+                    <input asp-for="CloseTime" type="time" class="form-control" />
+                    <span asp-validation-for="CloseTime" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Çalışma Günleri</label>
+                @foreach (var d in dayOrder)
+                {
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="day_@d"
+                               name="WorkingDays" value="@d"
+                               checked="@Model.WorkingDays.Contains(d)" />
+                        <label class="form-check-label" for="day_@d">@dayNames[d]</label>
+                    </div>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-controller="AdminHome" asp-action="Index" class="btn btn-secondary">Panele Dön</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
