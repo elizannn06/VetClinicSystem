@@ -1,0 +1,61 @@
+﻿@model List<VetClinicSystem.DTOs.VeterinarianDto>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veteriner Hekimler</h2>
+    <a asp-action="Create" class="btn btn-primary">Yeni Hekim</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+            <th>Uzmanlık</th>
+            <th>Hizmetler</th>
+            <th>Durum</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.FullName</td>
+                <td>@v.Email</td>
+                <td>@v.Specialties</td>
+                <td>@string.Join(", ", v.ServiceNames)</td>
+                <td>
+                    @if (v.IsActive)
+                    {
+                        <span class="badge bg-success">Aktif</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Pasif</span>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a asp-controller="Availability" asp-action="Index" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Müsaitlik</a>
+                    <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">Henüz hekim eklenmedi.</td></tr>
+        }
+    </tbody>
+</table>

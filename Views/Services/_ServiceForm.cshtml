@@ -1,0 +1,17 @@
+﻿@model VetClinicSystem.DTOs.ServiceInputDto
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">Hizmet Adı</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DurationMinutes" class="form-label">Süre (dakika)</label>
+    <input asp-for="DurationMinutes" class="form-control" />
+    <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Price" class="form-label">Ücret</label>
+    <input asp-for="Price" class="form-control" />
+    <span asp-validation-for="Price" class="text-danger"></span>
+</div>

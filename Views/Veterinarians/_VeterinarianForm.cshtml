@@ -1,0 +1,60 @@
+﻿@model VetClinicSystem.Models.ViewModels.VeterinarianFormViewModel
+@{
+    var isCreate = ViewData["IsCreate"] as bool? ?? false;
+}
+
+<div class="mb-3">
+    <label asp-for="Input.FullName" class="form-label">Ad Soyad</label>
+    <input asp-for="Input.FullName" class="form-control" />
+    <span asp-validation-for="Input.FullName" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Input.Email" class="form-label">E-posta</label>
+    @if (isCreate)
+    {
+        <input asp-for="Input.Email" class="form-control" />
+    }
+    else
+    {
+        <input asp-for="Input.Email" class="form-control" readonly />
+    }
+    <span asp-validation-for="Input.Email" class="text-danger"></span>
+</div>
+
+@if (isCreate)
+{
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label">Parola</label>
+        <input asp-for="Input.Password" type="password" class="form-control" required data-val="true" data-val-required="Parola zorunludur." />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+}
+
+<div class="mb-3">
+    <label asp-for="Input.Specialties" class="form-label">Uzmanlık Alanları</label>
+    <input asp-for="Input.Specialties" class="form-control" placeholder="Küçük hayvan, cerrahi" />
+    <span asp-validation-for="Input.Specialties" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Verdiği Hizmetler</label>
+    @foreach (var s in Model.AllServices)
+    {
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="svc_@s.Id"
+                   name="Input.ServiceIds" value="@s.Id"
+                   checked="@Model.Input.ServiceIds.Contains(s.Id)" />
+            <label class="form-check-label" for="svc_@s.Id">@s.Name</label>
+        </div>
+    }
+    @if (Model.AllServices.Count == 0)
+    {
+        <div class="text-muted">Önce hizmet eklemelisiniz.</div>
+    }
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="Input.IsActive" class="form-check-input" />
+    <label asp-for="Input.IsActive" class="form-check-label">Aktif</label>
+</div>
