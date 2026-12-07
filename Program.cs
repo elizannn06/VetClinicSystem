@@ -33,6 +33,9 @@ builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 
+builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
+
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

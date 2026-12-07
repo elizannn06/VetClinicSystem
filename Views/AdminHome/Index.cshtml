@@ -1,0 +1,36 @@
+﻿@model VetClinicSystem.Models.ViewModels.AdminHomeViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h2 class="mb-4">@Model.ClinicName - Yönetim Paneli</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Hizmetler</h6>
+                <p class="display-6 mb-2">@Model.ServiceCount</p>
+                <a asp-controller="Services" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Aktif Veteriner Hekimler</h6>
+                <p class="display-6 mb-2">@Model.ActiveVeterinarianCount</p>
+                <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Çalışma Saatleri</h6>
+                <p class="display-6 mb-2">@Model.WorkingHours</p>
+                <a asp-controller="ClinicSettings" asp-action="Edit" class="btn btn-sm btn-outline-primary">Düzenle</a>
+            </div>
+        </div>
+    </div>
+</div>
