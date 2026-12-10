@@ -1,0 +1,14 @@
+﻿@model VetClinicSystem.DTOs.PetDto
+@{
+    ViewData["Title"] = "Evcil Hayvanı Sil";
+}
+
+<h2 class="mb-3">Evcil Hayvanı Sil</h2>
+<div class="alert alert-warning">
+    <strong>@Model.Name</strong> silinsin mi? Aşı kayıtları da silinir. Randevu geçmişi olan hayvan silinemez.
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

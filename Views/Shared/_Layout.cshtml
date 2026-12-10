@@ -28,6 +28,10 @@
                         {
                             <partial name="_AdminMenu" />
                         }
+                        @if (User.IsInRole(Roles.Uye))
+                        {
+                            <partial name="_MemberMenu" />
+                        }
                     </ul>
                     <ul class="navbar-nav align-items-center">
                         @if (User.Identity?.IsAuthenticated == true)
@@ -45,6 +49,9 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                             </li>
                         }
                     </ul>

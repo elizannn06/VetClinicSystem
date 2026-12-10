@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
 using VetClinicSystem.Models;
@@ -11,7 +13,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    // "sau" gibi kısa/küçük harfli parolaya izin ver
     options.Password.RequiredLength = 3;
     options.Password.RequireDigit = false;
     options.Password.RequireUppercase = false;
@@ -32,15 +33,15 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
-
 builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
-
+builder.Services.AddScoped<IPetService, PetService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<PhotoStorage>();
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Veritabanı + roller + admin hazırlığı
 using (var scope = app.Services.CreateScope())
 {
     await DbSeeder.SeedAsync(scope.ServiceProvider);
@@ -52,11 +53,25 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Türkçe tarih/metin, ondalık ayracı nokta: tarayıcı number alanları ve jQuery Validation ile uyumlu
+var culture = new CultureInfo("tr-TR");
+culture.NumberFormat.NumberDecimalSeparator = ".";
+culture.NumberFormat.NumberGroupSeparator = ",";
+culture.NumberFormat.CurrencyDecimalSeparator = ".";
+culture.NumberFormat.CurrencyGroupSeparator = ",";
+
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culture),
+    SupportedCultures = [culture],
+    SupportedUICultures = [culture]
+});
 app.UseRouting();
 
-app.UseAuthentication(); // önce "kimsin?"
-app.UseAuthorization();  // sonra "yetkin var mı?"
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapControllerRoute(

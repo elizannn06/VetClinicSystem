@@ -1,0 +1,21 @@
+﻿@model VetClinicSystem.DTOs.VaccinationInputDto
+@{
+    ViewData["Title"] = "Aşıyı Düzenle";
+}
+
+<h2 class="mb-3">Aşıyı Düzenle</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" asp-route-id="@ViewData["VaccinationId"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_VaccinationForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-controller="Pets" asp-action="Details" asp-route-id="@ViewData["PetId"]" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,26 @@
+﻿@model VetClinicSystem.DTOs.PetInputDto
+@{
+    ViewData["Title"] = "Evcil Hayvanı Düzenle";
+    var photoPath = ViewData["PhotoPath"] as string;
+}
+
+<h2 class="mb-3">Evcil Hayvanı Düzenle</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        @if (!string.IsNullOrEmpty(photoPath))
+        {
+            <img src="@photoPath" alt="Mevcut fotoğraf" class="img-thumbnail mb-3" style="max-height:160px" />
+        }
+        <form asp-action="Edit" asp-route-id="@ViewData["PetId"]" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_PetForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Details" asp-route-id="@ViewData["PetId"]" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,31 @@
+﻿@model VetClinicSystem.DTOs.PetInputDto
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">Adı</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Species" class="form-label">Tür</label>
+    <input asp-for="Species" class="form-control" placeholder="Kedi, köpek, kuş..." />
+    <span asp-validation-for="Species" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Breed" class="form-label">Irk</label>
+    <input asp-for="Breed" class="form-control" />
+    <span asp-validation-for="Breed" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="BirthDate" class="form-label">Doğum Tarihi</label>
+    <input asp-for="BirthDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    <span asp-validation-for="BirthDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Weight" class="form-label">Kilo (kg)</label>
+    <input asp-for="Weight" type="number" step="any" class="form-control" />
+    <span asp-validation-for="Weight" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label class="form-label">Fotoğraf (isteğe bağlı, en fazla 2 MB)</label>
+    <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+</div>

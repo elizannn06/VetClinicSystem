@@ -1,0 +1,21 @@
+﻿@model VetClinicSystem.DTOs.VaccinationDto
+@{
+    ViewData["Title"] = "Aşıyı Sil";
+}
+
+<h2 class="mb-3">Aşı Kaydını Sil</h2>
+<div class="alert alert-warning">Bu aşı kaydını silmek istediğinize emin misiniz?</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Aşı</dt>
+    <dd class="col-sm-9">@Model.VaccineName</dd>
+    <dt class="col-sm-3">Yapıldığı Tarih</dt>
+    <dd class="col-sm-9">@Model.VaccinationDate.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Sonraki Doz</dt>
+    <dd class="col-sm-9">@(Model.NextDoseDate?.ToString("dd.MM.yyyy") ?? "-")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-secondary">Vazgeç</a>
+</form>
