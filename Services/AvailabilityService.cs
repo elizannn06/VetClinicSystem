@@ -120,4 +120,54 @@ public class AvailabilityService(AppDbContext db) : IAvailabilityService
         return ServiceResult<List<AvailableSlotDto>>.Ok(
             slots.OrderBy(s => s.Start).ThenBy(s => s.VeterinarianName).ToList());
     }
+    public async Task<ServiceResult> ValidateSlotAsync(int veterinarianId, int serviceId, DateTime start)
+    {
+        var service = await db.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == serviceId);
+        if (service == null) return ServiceResult.NotFoundResult("Hizmet bulunamadı.");
+
+        var vet = await db.Veterinarians.AsNoTracking()
+            .Include(v => v.VeterinarianServices)
+            .Include(v => v.Availabilities)
+            .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
+        if (vet == null) return ServiceResult.NotFoundResult("Hekim bulunamadı.");
+
+        if (!vet.VeterinarianServices.Any(vs => vs.ServiceId == serviceId))
+            return ServiceResult.Fail($"{vet.FullName} bu hizmeti vermiyor.");
+
+        if (start <= DateTime.Now)
+            return ServiceResult.Fail("Geçmiş bir zamana randevu alınamaz.");
+
+        var end = start.AddMinutes(service.DurationMinutes);
+        var settings = await db.ClinicSettings.AsNoTracking().FirstAsync();
+
+        if (!WorkingDays(settings).Contains((int)start.DayOfWeek))
+            return ServiceResult.Fail("Klinik seçilen gün kapalı.");
+
+        // Hizmet süresi dahil bitiş saati de klinik saatleri içinde kalmalı (gece yarısını aşan randevu olmaz)
+        var startTime = TimeOnly.FromDateTime(start);
+        var endTime = TimeOnly.FromDateTime(end);
+        if (end.Date != start.Date || startTime < settings.OpenTime || endTime > settings.CloseTime)
+            return ServiceResult.Fail(
+                $"Randevu klinik çalışma saatleri içinde bitmelidir ({settings.OpenTime:HH\\:mm}-{settings.CloseTime:HH\\:mm}). " +
+                $"Bu hizmet {service.DurationMinutes} dakika sürüyor.");
+
+        // Hizmetin tamamı hekimin tek bir müsaitlik aralığına sığmalı
+        var fits = vet.Availabilities.Any(a =>
+            a.DayOfWeek == start.DayOfWeek && startTime >= a.StartTime && endTime <= a.EndTime);
+        if (!fits)
+            return ServiceResult.Fail($"{vet.FullName} seçilen saat aralığında müsait değil.");
+
+        // Bekliyor ve Onaylandı randevular saati bloklar; Reddedilen/İptal bloklamaz
+        var conflict = await db.Appointments.AsNoTracking()
+            .Where(a => a.VeterinarianId == veterinarianId
+                     && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+                     && start < a.EndTime && end > a.StartTime)
+            .Select(a => new { a.StartTime, a.EndTime })
+            .FirstOrDefaultAsync();
+        if (conflict != null)
+            return ServiceResult.Fail(
+                $"{vet.FullName} için {conflict.StartTime:HH:mm}-{conflict.EndTime:HH:mm} arasında başka bir randevu var.");
+
+        return ServiceResult.Ok();
+    }
 }

@@ -1,0 +1,60 @@
+﻿@using VetClinicSystem.Models.Enums
+@model List<VetClinicSystem.DTOs.AppointmentDto>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevularım</h2>
+    <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Tarih / Saat</th>
+            <th>Evcil Hayvan</th>
+            <th>Hizmet</th>
+            <th>Hekim</th>
+            <th>Ücret</th>
+            <th>Durum</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+                <td>@a.PetName</td>
+                <td>@a.ServiceName</td>
+                <td>@a.VeterinarianName</td>
+                <td>@a.Price.ToString("C")</td>
+                <td><span class="badge @a.Status.ToBadgeClass()">@a.Status.ToText()</span></td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                    @if ((a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved) && a.StartTime > DateTime.Now)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevu iptal edilsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center text-muted">Henüz randevunuz yok.</td></tr>
+        }
+    </tbody>
+</table>

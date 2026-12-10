@@ -1,0 +1,37 @@
+﻿@using VetClinicSystem.Models.Enums
+@model VetClinicSystem.DTOs.AppointmentDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu Detayı</h2>
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><span class="badge @Model.Status.ToBadgeClass()">@Model.Status.ToText()</span></dd>
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.PetName</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.ServiceName</dd>
+    <dt class="col-sm-3">Hekim</dt>
+    <dd class="col-sm-9">@Model.VeterinarianName</dd>
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.DurationMinutes dakika</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+    <dt class="col-sm-3">Muayene Notu</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.ExaminationNote) ? "-" : Model.ExaminationNote)</dd>
+</dl>
+
+@if ((Model.Status == AppointmentStatus.Pending || Model.Status == AppointmentStatus.Approved) && Model.StartTime > DateTime.Now)
+{
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+          onsubmit="return confirm('Randevu iptal edilsin mi?');">
+        <button type="submit" class="btn btn-danger">Randevuyu İptal Et</button>
+    </form>
+}
