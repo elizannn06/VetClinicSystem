@@ -95,6 +95,9 @@ public class AccountController(
         if (await userManager.IsInRoleAsync(user, Roles.Admin))
             return RedirectToAction("Index", "AdminHome");
 
+        if (await userManager.IsInRoleAsync(user, Roles.Veteriner))
+            return RedirectToAction("Index", "VetPanel");
+
         if (await userManager.IsInRoleAsync(user, Roles.Uye))
             return RedirectToAction("Index", "Pets");
 

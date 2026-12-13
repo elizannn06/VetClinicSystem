@@ -38,6 +38,7 @@ builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<PhotoStorage>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IAppointmentWorkflowService, AppointmentWorkflowService>();
 
 builder.Services.AddControllersWithViews();
 

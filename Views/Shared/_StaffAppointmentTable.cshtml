@@ -1,0 +1,77 @@
+﻿@using VetClinicSystem.Models.Enums
+@model VetClinicSystem.Models.ViewModels.StaffAppointmentListViewModel
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model.Filter == null ? "active" : "")"
+           asp-controller="@Model.ControllerName" asp-action="Index">Tümü</a>
+    </li>
+    @foreach (var s in Enum.GetValues<AppointmentStatus>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Filter == s ? "active" : "")"
+               asp-controller="@Model.ControllerName" asp-action="Index" asp-route-status="@s">@s.ToText()</a>
+        </li>
+    }
+</ul>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Tarih / Saat</th>
+            <th>Evcil Hayvan</th>
+            <th>Sahibi</th>
+            <th>Hizmet</th>
+            <th>Hekim</th>
+            <th>Ücret</th>
+            <th>Durum</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model.Items)
+        {
+            <tr>
+                <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+                <td>@a.PetName <span class="text-muted">(@a.PetSpecies)</span></td>
+                <td>@a.OwnerName</td>
+                <td>@a.ServiceName</td>
+                <td>@a.VeterinarianName</td>
+                <td>@a.Price.ToString("C")</td>
+                <td><span class="badge @a.Status.ToBadgeClass()">@a.Status.ToText()</span></td>
+                <td class="text-end text-nowrap">
+                    @if (a.Status == AppointmentStatus.Pending)
+                    {
+                        if (a.StartTime > DateTime.Now)
+                        {
+                            <form asp-controller="@Model.ControllerName" asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                        }
+                        <form asp-controller="@Model.ControllerName" asp-action="Reject" asp-route-id="@a.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevu reddedilsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    @if (Model.ControllerName == "VetPanel")
+                    {
+                        <a asp-controller="VetPanel" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted">Randevu bulunamadı.</td></tr>
+        }
+    </tbody>
+</table>
