@@ -35,7 +35,28 @@ public class VeterinarianManagementService(AppDbContext db, UserManager<Applicat
         var vet = await Query().FirstOrDefaultAsync(v => v.Id == id);
         return vet == null ? null : ToDto(vet);
     }
+    public async Task<List<VeterinarianSummaryDto>> GetSummariesAsync(int? serviceId)
+    {
+        var query = db.Veterinarians.AsNoTracking().Where(v => v.IsActive);
 
+        if (serviceId.HasValue)
+            query = query.Where(v => v.VeterinarianServices.Any(vs => vs.ServiceId == serviceId.Value));
+
+        var list = await query
+            .OrderBy(v => v.FullName)
+            .Select(v => new
+            {
+                v.Id,
+                v.FullName,
+                v.Specialties,
+                Services = v.VeterinarianServices.Select(vs => vs.Service!.Name).ToList()
+            })
+            .ToListAsync();
+
+        return list
+            .Select(v => new VeterinarianSummaryDto(v.Id, v.FullName, v.Specialties, v.Services.OrderBy(n => n).ToList()))
+            .ToList();
+    }
     public async Task<ServiceResult<VeterinarianDto>> CreateAsync(VeterinarianInputDto input)
     {
         if (string.IsNullOrWhiteSpace(input.Password))

@@ -23,7 +23,34 @@ public class VaccinationService(AppDbContext db) : IVaccinationService
             .ToListAsync();
         return ServiceResult<List<VaccinationDto>>.Ok(list);
     }
+    public async Task<ServiceResult<VaccinationScheduleDto>> GetScheduleAsync(int petId, string ownerId)
+    {
+        var pet = await db.Pets.AsNoTracking()
+            .Where(p => p.Id == petId && p.OwnerId == ownerId)
+            .Select(p => new { p.Id, p.Name })
+            .FirstOrDefaultAsync();
+        if (pet == null)
+            return ServiceResult<VaccinationScheduleDto>.NotFoundResult("Evcil hayvan bulunamadı.");
 
+        var history = await db.VaccinationRecords.AsNoTracking()
+            .Where(v => v.PetId == petId)
+            .OrderByDescending(v => v.VaccinationDate)
+            .Select(ToDto)
+            .ToListAsync();
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var upcomingRecords = await db.VaccinationRecords.AsNoTracking()
+            .Where(v => v.PetId == petId && v.NextDoseDate != null && v.NextDoseDate >= today)
+            .OrderBy(v => v.NextDoseDate)
+            .Select(v => new { v.Id, v.VaccineName, NextDoseDate = v.NextDoseDate!.Value })
+            .ToListAsync();
+
+        var upcoming = upcomingRecords
+            .Select(v => new UpcomingVaccinationDto(v.Id, v.VaccineName, v.NextDoseDate, v.NextDoseDate.DayNumber - today.DayNumber))
+            .ToList();
+
+        return ServiceResult<VaccinationScheduleDto>.Ok(new VaccinationScheduleDto(pet.Id, pet.Name, history, upcoming));
+    }
     public async Task<VaccinationDto?> GetByIdAsync(int id, string ownerId) =>
         await db.VaccinationRecords.AsNoTracking()
             .Where(v => v.Id == id && v.Pet!.OwnerId == ownerId)

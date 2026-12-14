@@ -120,6 +120,25 @@ public class AvailabilityService(AppDbContext db) : IAvailabilityService
         return ServiceResult<List<AvailableSlotDto>>.Ok(
             slots.OrderBy(s => s.Start).ThenBy(s => s.VeterinarianName).ToList());
     }
+    public async Task<ServiceResult<List<AvailableVeterinarianDto>>> GetAvailableVeterinariansAsync(int serviceId, DateOnly date)
+    {
+        var slots = await GetAvailableSlotsAsync(serviceId, date);
+        if (!slots.Success)
+            return slots.NotFound
+                ? ServiceResult<List<AvailableVeterinarianDto>>.NotFoundResult(slots.Message!)
+                : ServiceResult<List<AvailableVeterinarianDto>>.Fail(slots.Message!);
+
+        var vets = slots.Data!
+            .GroupBy(s => new { s.VeterinarianId, s.VeterinarianName })
+            .Select(g => new AvailableVeterinarianDto(
+                g.Key.VeterinarianId,
+                g.Key.VeterinarianName,
+                g.Select(s => s.Start).OrderBy(s => s).ToList()))
+            .OrderBy(v => v.VeterinarianName)
+            .ToList();
+
+        return ServiceResult<List<AvailableVeterinarianDto>>.Ok(vets);
+    }
     public async Task<ServiceResult> ValidateSlotAsync(int veterinarianId, int serviceId, DateTime start)
     {
         var service = await db.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == serviceId);
