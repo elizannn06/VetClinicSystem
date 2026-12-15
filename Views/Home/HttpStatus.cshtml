@@ -1,0 +1,17 @@
+﻿@model int
+@{
+    ViewData["Title"] = "Hata";
+    var message = Model switch
+    {
+        404 => "Aradığınız sayfa veya kayıt bulunamadı.",
+        403 => "Bu sayfayı görüntülemek için yetkiniz yok.",
+        400 => "İstek geçersiz. Lütfen sayfayı yenileyip tekrar deneyin.",
+        _ => "Bir hata oluştu."
+    };
+}
+
+<div class="text-center py-5">
+    <h1 class="display-3 text-muted">@Model</h1>
+    <p class="lead">@message</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>
+</div>

@@ -50,7 +50,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-// MCP ucu cookie yerine Authorization başlığıyla doğrulanır; yalnızca Üye rolü erişir
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, McpBasicAuthHandler>(McpBasicAuthHandler.SchemeName, null);
 builder.Services.AddAuthorizationBuilder()
@@ -90,6 +89,11 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Sayfa istekleri için hata sayfası; API ve MCP yanıtlarına dokunulmaz
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
 
 var culture = new CultureInfo("tr-TR");
 culture.NumberFormat.NumberDecimalSeparator = ".";

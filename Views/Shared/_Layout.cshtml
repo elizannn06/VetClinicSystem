@@ -1,79 +1,85 @@
 ﻿@using VetClinicSystem.Data
+@{
+    var roleLabel = User.IsInRole(Roles.Admin) ? "Yönetici"
+                  : User.IsInRole(Roles.Veteriner) ? "Veteriner"
+                  : User.IsInRole(Roles.Uye) ? "Üye" : "";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VetClinicSystem</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Veteriner Kliniği</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetClinicSystem.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetClinicSystem</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark vet-navbar">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-<div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-    <ul class="navbar-nav flex-grow-1">
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-        </li>
-        @if (User.IsInRole(Roles.Admin))
-        {
-            <partial name="_AdminMenu" />
-        }
-        @if (User.IsInRole(Roles.Veteriner))
-        {
-            <partial name="_VetMenu" />
-        }
-        @if (User.IsInRole(Roles.Uye))
-        {
-            <partial name="_MemberMenu" />
-        }
-    </ul>
-    <ul class="navbar-nav align-items-center">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <li class="nav-item">
-                <span class="navbar-text me-3">@User.Identity.Name</span>
-            </li>
-            <li class="nav-item">
-                <form asp-controller="Account" asp-action="Logout" method="post">
-                    <button type="submit" class="btn btn-outline-secondary btn-sm">Çıkış</button>
-                </form>
-            </li>
-        }
-        else
-        {
-            <li class="nav-item">
-                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Giriş Yap</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
-            </li>
-        }
-    </ul>
-</div>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+                        @if (User.IsInRole(Roles.Admin))
+                        {
+                            <partial name="_AdminMenu" />
+                        }
+                        @if (User.IsInRole(Roles.Veteriner))
+                        {
+                            <partial name="_VetMenu" />
+                        }
+                        @if (User.IsInRole(Roles.Uye))
+                        {
+                            <partial name="_MemberMenu" />
+                        }
+                    </ul>
+                    <ul class="navbar-nav align-items-lg-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text me-lg-3">
+                                    @User.Identity.Name
+                                    <span class="badge bg-light text-dark ms-1">@roleLabel</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetClinicSystem - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="container py-4 flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer py-3 mt-auto">
+        <div class="container text-center text-muted small">
+            &copy; @DateTime.Now.Year Veteriner Kliniği Randevu ve Hasta Takip Sistemi
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

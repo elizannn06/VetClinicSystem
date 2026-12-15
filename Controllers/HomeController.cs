@@ -1,25 +1,37 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 using VetClinicSystem.Models;
+using VetClinicSystem.Models.ViewModels;
+using VetClinicSystem.Services;
 
-namespace VetClinicSystem.Controllers
+namespace VetClinicSystem.Controllers;
+
+public class HomeController(
+    IClinicSettingsService clinicSettings,
+    IServiceCatalogService services) : Controller
 {
-    public class HomeController : Controller
+    private static readonly string[] DayNames =
+        { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
+
+    public async Task<IActionResult> Index()
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        var settings = await clinicSettings.GetAsync();
 
-        public IActionResult Privacy()
+        return View(new HomeViewModel
         {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+            ClinicName = settings.Name,
+            WorkingHours = $"{settings.OpenTime:HH\\:mm} - {settings.CloseTime:HH\\:mm}",
+            // Pazartesi'den başlayarak sıralı gösterilir (Pazar = 0 sona alınır)
+            WorkingDays = string.Join(", ", settings.WorkingDays
+                .OrderBy(d => d == 0 ? 7 : d)
+                .Select(d => DayNames[d])),
+            Services = await services.GetAllAsync()
+        });
     }
+
+    public IActionResult HttpStatus(int code) => View(code);
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error() =>
+        View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 }

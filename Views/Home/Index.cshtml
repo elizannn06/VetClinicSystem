@@ -1,8 +1,68 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using VetClinicSystem.Data
+@model VetClinicSystem.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero text-white p-5 mb-4">
+    <h1 class="display-5 fw-semibold">@Model.ClinicName</h1>
+    <p class="lead mb-4">Evcil dostlarınız için online randevu, aşı takibi ve muayene kayıtları tek yerde.</p>
+
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a asp-controller="AdminHome" asp-action="Index" class="btn btn-light btn-lg">Yönetim Paneli</a>
+    }
+    else if (User.IsInRole(Roles.Veteriner))
+    {
+        <a asp-controller="VetPanel" asp-action="Index" class="btn btn-light btn-lg">Randevu Paneli</a>
+    }
+    else if (User.IsInRole(Roles.Uye))
+    {
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-light btn-lg me-2">Randevu Al</a>
+        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light btn-lg">Evcil Hayvanlarım</a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg me-2">Kayıt Ol</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Giriş Yap</a>
+    }
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Çalışma Saatleri</h6>
+                <p class="fs-4 mb-0">@Model.WorkingHours</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted">Çalışma Günleri</h6>
+                <p class="fs-5 mb-0">@Model.WorkingDays</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Hizmetlerimiz</h3>
+<div class="row g-3">
+    @foreach (var s in Model.Services)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm service-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@s.Name</h5>
+                    <p class="text-muted mb-1">Süre: @s.DurationMinutes dakika</p>
+                    <p class="fw-semibold mb-0">@s.Price.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.Services.Count == 0)
+    {
+        <div class="col-12 text-muted">Henüz hizmet tanımlanmadı.</div>
+    }
 </div>
