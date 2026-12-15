@@ -6,5 +6,5 @@ public class ExaminationNoteInputDto
 {
     [Required(ErrorMessage = "Muayene notu zorunludur.")]
     [StringLength(1000, ErrorMessage = "Muayene notu en fazla 1000 karakter olabilir.")]
-    public string Note { get; set; } = string.Empty;
+    public string Text { get; set; } = string.Empty;
 }

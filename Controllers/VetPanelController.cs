@@ -30,7 +30,7 @@ public class VetPanelController(IAppointmentWorkflowService workflow) : Controll
         return View(new VetAppointmentDetailsViewModel
         {
             Appointment = appointment,
-            Note = new ExaminationNoteInputDto { Note = appointment.ExaminationNote ?? string.Empty }
+            Note = new ExaminationNoteInputDto { Text = appointment.ExaminationNote ?? string.Empty }
         });
     }
 
@@ -57,11 +57,11 @@ public class VetPanelController(IAppointmentWorkflowService workflow) : Controll
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Complete(int id, [Bind(Prefix = "Note")] ExaminationNoteInputDto note)
+    public async Task<IActionResult> Complete(int id, [Bind(Prefix = "Note")] ExaminationNoteInputDto input)
     {
         if (ModelState.IsValid)
         {
-            var result = await workflow.CompleteAsync(id, UserId, note.Note);
+            var result = await workflow.CompleteAsync(id, UserId, input.Text);
             if (result.NotFound) return NotFound();
             if (result.Success)
             {
@@ -74,6 +74,6 @@ public class VetPanelController(IAppointmentWorkflowService workflow) : Controll
         var appointment = await workflow.GetByIdAsync(id, UserId, isAdmin: false);
         if (appointment == null) return NotFound();
 
-        return View("Details", new VetAppointmentDetailsViewModel { Appointment = appointment, Note = note });
+        return View("Details", new VetAppointmentDetailsViewModel { Appointment = appointment, Note = input });
     }
 }

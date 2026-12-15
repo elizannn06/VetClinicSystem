@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetClinicSystem.Data;
+using VetClinicSystem.McpTools;
 using VetClinicSystem.Models;
 using VetClinicSystem.Services;
 
@@ -30,7 +32,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
 
-    // API istekleri sayfaya yönlendirilmez, 401/403 döner
     options.Events.OnRedirectToLogin = context =>
     {
         if (context.Request.Path.StartsWithSegments("/api"))
@@ -49,6 +50,14 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// MCP ucu cookie yerine Authorization başlığıyla doğrulanır; yalnızca Üye rolü erişir
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBasicAuthHandler>(McpBasicAuthHandler.SchemeName, null);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpUser", policy => policy
+        .AddAuthenticationSchemes(McpBasicAuthHandler.SchemeName)
+        .RequireRole(Roles.Uye));
+
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
@@ -59,6 +68,11 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IAppointmentWorkflowService, AppointmentWorkflowService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<PhotoStorage>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<VetMcpTools>();
 
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
@@ -101,5 +115,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization("McpUser");
 
 app.Run();
