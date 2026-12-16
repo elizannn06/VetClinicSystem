@@ -3,21 +3,31 @@
     var roleLabel = User.IsInRole(Roles.Admin) ? "Yönetici"
                   : User.IsInRole(Roles.Veteriner) ? "Veteriner"
                   : User.IsInRole(Roles.Uye) ? "Üye" : "";
+    var fullWidth = ViewData["FullWidth"] is true;
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d4a57" />
     <title>@ViewData["Title"] - Veteriner Kliniği</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark vet-navbar">
+        <nav class="navbar navbar-expand-lg vet-navbar sticky-top" data-bs-theme="dark">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <svg class="brand-paw" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <ellipse cx="6" cy="10" rx="2" ry="2.6" />
+                        <ellipse cx="10.5" cy="5.8" rx="2" ry="2.6" />
+                        <ellipse cx="16.5" cy="5.8" rx="2" ry="2.6" />
+                        <ellipse cx="21" cy="10" rx="2" ry="2.6" />
+                        <path d="M12 11c-3 0-6 3.2-6 6 0 2 1.6 3 3.2 3 1.2 0 1.8-.6 2.8-.6s1.6.6 2.8.6c1.6 0 3.2-1 3.2-3 0-2.8-3-6-6-6z" />
+                    </svg>Veteriner Kliniği
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -40,11 +50,11 @@
                             <partial name="_MemberMenu" />
                         }
                     </ul>
-                    <ul class="navbar-nav align-items-lg-center">
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-lg-3">
+                                <span class="navbar-text me-lg-2">
                                     @User.Identity.Name
                                     <span class="badge bg-light text-dark ms-1">@roleLabel</span>
                                 </span>
@@ -61,7 +71,7 @@
                                 <a class="nav-link" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                                <a class="btn btn-accent btn-sm" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                             </li>
                         }
                     </ul>
@@ -70,13 +80,33 @@
         </nav>
     </header>
 
-    <main role="main" class="container py-4 flex-grow-1">
-        @RenderBody()
-    </main>
+    @if (fullWidth)
+    {
+        <main role="main" class="flex-grow-1">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <main role="main" class="container py-4 flex-grow-1">
+            @RenderBody()
+        </main>
+    }
 
-    <footer class="site-footer py-3 mt-auto">
-        <div class="container text-center text-muted small">
-            &copy; @DateTime.Now.Year Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+    <footer class="site-footer py-4 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+            <div>
+                <span class="brand">Veteriner Kliniği</span>
+                <span class="ms-2">Randevu ve Hasta Takip Sistemi &copy; @DateTime.Now.Year</span>
+            </div>
+            <div class="d-flex gap-3">
+                <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                    <a asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                }
+            </div>
         </div>
     </footer>
 

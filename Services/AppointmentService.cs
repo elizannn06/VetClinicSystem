@@ -30,6 +30,21 @@ public class AppointmentService(AppDbContext db, IAvailabilityService availabili
             .Select(ToDto)
             .FirstOrDefaultAsync();
 
+    // Muayene geçmişi: hayvanın sahibi giriş yapan üye değilse "bulunamadı" döner
+    public async Task<ServiceResult<List<AppointmentDto>>> GetCompletedByPetAsync(int petId, string ownerId)
+    {
+        if (!await db.Pets.AnyAsync(p => p.Id == petId && p.OwnerId == ownerId))
+            return ServiceResult<List<AppointmentDto>>.NotFoundResult("Evcil hayvan bulunamadı.");
+
+        var list = await db.Appointments.AsNoTracking()
+            .Where(a => a.PetId == petId && a.Status == AppointmentStatus.Completed)
+            .OrderByDescending(a => a.StartTime)
+            .Select(ToDto)
+            .ToListAsync();
+
+        return ServiceResult<List<AppointmentDto>>.Ok(list);
+    }
+
     public async Task<ServiceResult<AppointmentDto>> CreateAsync(string ownerId, AppointmentInputDto input)
     {
         if (input.StartTime is null)
@@ -75,6 +90,7 @@ public class AppointmentService(AppDbContext db, IAvailabilityService availabili
 
         return ServiceResult<AppointmentDto>.Ok((await GetByIdAsync(entity.Id, ownerId))!);
     }
+
     public async Task<ServiceResult> UpdateAsync(int id, string ownerId, AppointmentInputDto input)
     {
         if (input.StartTime is null)
@@ -123,20 +139,6 @@ public class AppointmentService(AppDbContext db, IAvailabilityService availabili
         return ServiceResult.Ok();
     }
 
-    public async Task<ServiceResult> DeleteAsync(int id, string ownerId)
-    {
-        var entity = await db.Appointments
-            .FirstOrDefaultAsync(a => a.Id == id && a.Pet!.OwnerId == ownerId);
-        if (entity == null) return ServiceResult.NotFoundResult("Randevu bulunamadı.");
-
-        if (entity.Status is not (AppointmentStatus.Pending or AppointmentStatus.Rejected or AppointmentStatus.Cancelled))
-            return ServiceResult.Fail("Yalnızca bekleyen, reddedilen veya iptal edilmiş randevular silinebilir. Onaylı randevuyu önce iptal edin.");
-
-        db.Appointments.Remove(entity);
-        await db.SaveChangesAsync();
-        return ServiceResult.Ok();
-    }
-
     public async Task<ServiceResult> CancelAsync(int id, string ownerId)
     {
         var entity = await db.Appointments
@@ -149,6 +151,20 @@ public class AppointmentService(AppDbContext db, IAvailabilityService availabili
             return ServiceResult.Fail("Geçmiş randevu iptal edilemez.");
 
         entity.Status = AppointmentStatus.Cancelled;
+        await db.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
+
+    public async Task<ServiceResult> DeleteAsync(int id, string ownerId)
+    {
+        var entity = await db.Appointments
+            .FirstOrDefaultAsync(a => a.Id == id && a.Pet!.OwnerId == ownerId);
+        if (entity == null) return ServiceResult.NotFoundResult("Randevu bulunamadı.");
+
+        if (entity.Status is not (AppointmentStatus.Pending or AppointmentStatus.Rejected or AppointmentStatus.Cancelled))
+            return ServiceResult.Fail("Yalnızca bekleyen, reddedilen veya iptal edilmiş randevular silinebilir. Onaylı randevuyu önce iptal edin.");
+
+        db.Appointments.Remove(entity);
         await db.SaveChangesAsync();
         return ServiceResult.Ok();
     }

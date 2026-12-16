@@ -8,7 +8,8 @@ namespace VetClinicSystem.Controllers;
 
 public class HomeController(
     IClinicSettingsService clinicSettings,
-    IServiceCatalogService services) : Controller
+    IServiceCatalogService services,
+    IVeterinarianService veterinarians) : Controller
 {
     private static readonly string[] DayNames =
         { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
@@ -25,7 +26,8 @@ public class HomeController(
             WorkingDays = string.Join(", ", settings.WorkingDays
                 .OrderBy(d => d == 0 ? 7 : d)
                 .Select(d => DayNames[d])),
-            Services = await services.GetAllAsync()
+            Services = await services.GetAllAsync(),
+            Veterinarians = await veterinarians.GetSummariesAsync(null)
         });
     }
 

@@ -12,6 +12,7 @@ namespace VetClinicSystem.Controllers;
 public class PetsController(
     IPetService pets,
     IVaccinationService vaccinations,
+    IAppointmentService appointments,
     PhotoStorage photos) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -24,10 +25,12 @@ public class PetsController(
         if (pet == null) return NotFound();
 
         var vaccinationResult = await vaccinations.GetByPetAsync(id, UserId);
+        var examinationResult = await appointments.GetCompletedByPetAsync(id, UserId);
         return View(new PetDetailsViewModel
         {
             Pet = pet,
-            Vaccinations = vaccinationResult.Data ?? new()
+            Vaccinations = vaccinationResult.Data ?? new(),
+            Examinations = examinationResult.Data ?? new()
         });
     }
 

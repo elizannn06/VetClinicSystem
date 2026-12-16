@@ -1,7 +1,23 @@
 :root {
-    --vet-primary: #1f7a6d;
-    --vet-primary-dark: #175e54;
-    --vet-soft: #eef7f5;
+    --vet-petrol: #0d4a57;
+    --vet-petrol-dark: #08343e;
+    --vet-teal: #148a9c;
+    --vet-teal-dark: #0f6f7e;
+    --vet-sky: #8fd6e8;
+    --vet-soft: #eaf6f9;
+    --vet-coral: #ef4b3f;
+    --vet-coral-dark: #d63a2f;
+    --vet-ink: #1f2d33;
+    --bs-primary: #148a9c;
+    --bs-primary-rgb: 20, 138, 156;
+    --bs-body-color: #1f2d33;
+    --bs-body-bg: #f6fafb;
+    --bs-link-color: #0f6f7e;
+    --bs-link-color-rgb: 15, 111, 126;
+    --bs-link-hover-color: #08343e;
+    --bs-link-hover-color-rgb: 8, 52, 62;
+    --bs-border-radius: .6rem;
+    --bs-border-radius-lg: 1rem;
 }
 
 html {
@@ -15,104 +31,162 @@ html {
 }
 
 body {
-    background-color: #f7f9f9;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
-a {
-    color: var(--vet-primary);
+h1, h2, h3, h4, h5 {
+    color: var(--vet-petrol);
+    font-weight: 700;
 }
 
-    a:hover {
-        color: var(--vet-primary-dark);
-    }
-
+/* ---------- Navbar ---------- */
 .vet-navbar {
-    background-color: var(--vet-primary);
+    background: linear-gradient(90deg, var(--vet-petrol-dark), var(--vet-petrol));
+    box-shadow: 0 2px 10px rgba(8, 52, 62, .25);
 }
 
     .vet-navbar .navbar-brand {
-        font-weight: 600;
-    }
-
-    .vet-navbar .nav-link {
-        color: rgba(255, 255, 255, .85);
-    }
-
-        .vet-navbar .nav-link:hover,
-        .vet-navbar .nav-link:focus {
-            color: #fff;
-        }
-
-.btn-primary {
-    --bs-btn-bg: var(--vet-primary);
-    --bs-btn-border-color: var(--vet-primary);
-    --bs-btn-hover-bg: var(--vet-primary-dark);
-    --bs-btn-hover-border-color: var(--vet-primary-dark);
-    --bs-btn-active-bg: var(--vet-primary-dark);
-    --bs-btn-active-border-color: var(--vet-primary-dark);
-    --bs-btn-disabled-bg: var(--vet-primary);
-    --bs-btn-disabled-border-color: var(--vet-primary);
-}
-
-.btn-outline-primary {
-    --bs-btn-color: var(--vet-primary);
-    --bs-btn-border-color: var(--vet-primary);
-    --bs-btn-hover-bg: var(--vet-primary);
-    --bs-btn-hover-border-color: var(--vet-primary);
-    --bs-btn-active-bg: var(--vet-primary-dark);
-    --bs-btn-active-border-color: var(--vet-primary-dark);
-}
-
-.nav-pills .nav-link.active {
-    background-color: var(--vet-primary);
-}
-
-.nav-pills .nav-link {
-    color: var(--vet-primary);
-}
-
-    .nav-pills .nav-link.active {
+        font-weight: 700;
+        letter-spacing: .2px;
         color: #fff;
     }
 
+.brand-paw {
+    color: var(--vet-coral);
+    margin-right: .35rem;
+    vertical-align: -5px;
+}
+
+/* Menü partial'larında text-dark kalmış olsa bile okunur kalsın */
+.vet-navbar .nav-link,
+.vet-navbar .nav-link.text-dark {
+    color: rgba(255, 255, 255, .82) !important;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+}
+
+    .vet-navbar .nav-link:hover,
+    .vet-navbar .nav-link:focus,
+    .vet-navbar .nav-link.text-dark:hover {
+        color: #fff !important;
+        border-bottom-color: var(--vet-coral);
+    }
+
+.vet-navbar .navbar-text {
+    color: rgba(255, 255, 255, .85);
+}
+
+/* ---------- Butonlar ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--vet-teal);
+    --bs-btn-border-color: var(--vet-teal);
+    --bs-btn-hover-bg: var(--vet-teal-dark);
+    --bs-btn-hover-border-color: var(--vet-teal-dark);
+    --bs-btn-active-bg: var(--vet-petrol);
+    --bs-btn-active-border-color: var(--vet-petrol);
+    --bs-btn-disabled-bg: var(--vet-teal);
+    --bs-btn-disabled-border-color: var(--vet-teal);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--vet-teal-dark);
+    --bs-btn-border-color: var(--vet-teal);
+    --bs-btn-hover-bg: var(--vet-teal);
+    --bs-btn-hover-border-color: var(--vet-teal);
+    --bs-btn-active-bg: var(--vet-teal-dark);
+    --bs-btn-active-border-color: var(--vet-teal-dark);
+}
+
+.btn-secondary {
+    --bs-btn-bg: #5f7a85;
+    --bs-btn-border-color: #5f7a85;
+    --bs-btn-hover-bg: #4c646e;
+    --bs-btn-hover-border-color: #4c646e;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #4c646e;
+    --bs-btn-border-color: #8aa0a9;
+    --bs-btn-hover-bg: #5f7a85;
+    --bs-btn-hover-border-color: #5f7a85;
+}
+
+.btn-accent {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--vet-coral);
+    --bs-btn-border-color: var(--vet-coral);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--vet-coral-dark);
+    --bs-btn-hover-border-color: var(--vet-coral-dark);
+    --bs-btn-active-bg: var(--vet-coral-dark);
+    --bs-btn-active-border-color: var(--vet-coral-dark);
+    font-weight: 600;
+}
+
+/* ---------- Form, sekme, kart, tablo ---------- */
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--vet-primary);
-    box-shadow: 0 0 0 .2rem rgba(31, 122, 109, .2);
+    border-color: var(--vet-teal);
+    box-shadow: 0 0 0 .2rem rgba(20, 138, 156, .2);
 }
 
 .form-check-input:checked {
-    background-color: var(--vet-primary);
-    border-color: var(--vet-primary);
+    background-color: var(--vet-teal);
+    border-color: var(--vet-teal);
 }
 
+.form-check-input:focus {
+    box-shadow: 0 0 0 .2rem rgba(20, 138, 156, .2);
+    border-color: var(--vet-teal);
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--vet-petrol);
+}
+
+.nav-pills .nav-link {
+    color: var(--vet-teal-dark);
+}
+
+    .nav-pills .nav-link.active {
+        background-color: var(--vet-teal);
+        color: #fff;
+    }
+
 .card {
+    border: 0;
+    border-radius: 1rem;
+}
+
+    .card.shadow-sm {
+        box-shadow: 0 .25rem .9rem rgba(13, 74, 87, .08) !important;
+    }
+
+.table {
+    --bs-table-bg: #fff;
+    --bs-table-striped-bg: rgba(20, 138, 156, .045);
+    --bs-table-hover-bg: rgba(20, 138, 156, .09);
+}
+
+    .table thead th {
+        background-color: var(--vet-soft);
+        color: var(--vet-petrol);
+        border-bottom: 2px solid var(--vet-teal);
+        font-weight: 600;
+    }
+
+.alert {
     border: 0;
     border-radius: .75rem;
 }
 
-.table thead th {
-    background-color: var(--vet-soft);
-    border-bottom: 2px solid var(--vet-primary);
+.badge {
+    font-weight: 600;
 }
 
-.hero {
-    background: linear-gradient(135deg, var(--vet-primary), var(--vet-primary-dark));
-    border-radius: 1rem;
-}
-
-.service-card {
-    transition: transform .15s ease, box-shadow .15s ease;
-}
-
-    .service-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important;
-    }
-
-.site-footer {
-    border-top: 1px solid #dee2e6;
-    background-color: #fff;
+.img-thumbnail {
+    border-radius: .75rem;
 }
 
 .field-validation-error {
@@ -122,3 +196,288 @@ a {
 .input-validation-error {
     border-color: #dc3545;
 }
+
+/* ---------- Ana sayfa: ortak ---------- */
+.eyebrow {
+    display: inline-block;
+    padding: .3rem .8rem;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .35);
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+.eyebrow-dark {
+    background: rgba(8, 52, 62, .1);
+    border-color: rgba(8, 52, 62, .25);
+    color: var(--vet-petrol-dark);
+}
+
+/* ---------- Hero ---------- */
+/* Görsel yoksa url() katmanı boş kalır, alttaki gradient görünür */
+.hero-vet {
+    min-height: 560px;
+    display: flex;
+    align-items: center;
+    color: #fff;
+    background-color: var(--vet-petrol-dark);
+    background-image: linear-gradient(100deg, rgba(8, 52, 62, .93) 0%, rgba(8, 52, 62, .78) 45%, rgba(8, 52, 62, .25) 100%), url("../images/hero-vet.jpg"), linear-gradient(135deg, #08343e 0%, #0f6f7e 55%, #148a9c 100%);
+    background-size: cover;
+    background-position: center;
+}
+
+.hero-content {
+    max-width: 640px;
+    padding: 3rem 0;
+}
+
+    .hero-content h1 {
+        color: #fff;
+        font-size: clamp(2rem, 4.5vw, 3.2rem);
+        line-height: 1.15;
+        margin: 1.1rem 0 1rem;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+    }
+
+    .hero-content .lead {
+        color: rgba(255, 255, 255, .9);
+        margin-bottom: 1.75rem;
+    }
+
+.hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .85rem;
+    border-radius: 2rem;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    font-size: .9rem;
+}
+
+/* ---------- Özellik şeridi ---------- */
+.features {
+    background: #fff;
+}
+
+.feature-icon {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--vet-soft);
+    color: var(--vet-teal);
+}
+
+.feature-item h5 {
+    font-size: 1.1rem;
+    margin-bottom: .4rem;
+}
+
+.feature-item p {
+    color: #5b6b72;
+    font-size: .92rem;
+    margin-bottom: .5rem;
+}
+
+.feature-link {
+    color: var(--vet-coral);
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+    .feature-link:hover {
+        color: var(--vet-coral-dark);
+        text-decoration: underline;
+    }
+
+/* ---------- Bölünmüş alan ---------- */
+.split-media {
+    position: relative;
+    min-height: 460px;
+    background-color: var(--vet-teal-dark);
+    background-image: linear-gradient(180deg, rgba(8, 52, 62, 0) 45%, rgba(8, 52, 62, .55) 100%), url("../images/clinic-care.jpg"), linear-gradient(135deg, #0f6f7e 0%, #148a9c 60%, #5fc0d3 100%);
+    background-size: cover;
+    background-position: center;
+}
+
+.media-badge {
+    position: absolute;
+    left: 1.5rem;
+    bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, .95);
+    color: var(--vet-petrol);
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .2);
+}
+
+    .media-badge .label {
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        color: #5b6b72;
+    }
+
+.split-panel {
+    background: var(--vet-sky);
+    color: var(--vet-petrol-dark);
+    display: flex;
+    align-items: center;
+}
+
+.split-inner {
+    padding: 3rem 2rem;
+    width: 100%;
+    max-width: 640px;
+}
+
+@media (min-width: 992px) {
+    .split-inner {
+        padding: 3rem 3.5rem;
+    }
+}
+
+.split-inner h2 {
+    color: var(--vet-petrol-dark);
+    margin: 1rem 0 .75rem;
+}
+
+.split-inner p {
+    color: #124957;
+}
+
+.service-list {
+    margin: 1.25rem 0;
+}
+
+.service-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .65rem 1rem;
+    margin-bottom: .5rem;
+    border-radius: .75rem;
+    background: rgba(255, 255, 255, .6);
+}
+
+    .service-row .name {
+        font-weight: 600;
+    }
+
+    .service-row .meta {
+        font-size: .85rem;
+        color: #35606c;
+    }
+
+    .service-row .price {
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--vet-petrol-dark);
+    }
+
+/* ---------- Hekimler ---------- */
+.vets {
+    background: #fff;
+}
+
+.section-title {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+}
+
+.vet-card {
+    height: 100%;
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 .25rem 1rem rgba(13, 74, 87, .1);
+    border-top: 4px solid var(--vet-teal);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+    .vet-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 .6rem 1.4rem rgba(13, 74, 87, .16);
+    }
+
+.vet-avatar {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+    .vet-avatar.a0 {
+        background: linear-gradient(135deg, #148a9c, #0d4a57);
+    }
+
+    .vet-avatar.a1 {
+        background: linear-gradient(135deg, #5fc0d3, #148a9c);
+    }
+
+    .vet-avatar.a2 {
+        background: linear-gradient(135deg, #0f6f7e, #08343e);
+    }
+
+.vet-card h5 {
+    margin-bottom: .25rem;
+}
+
+.vet-specialty {
+    color: var(--vet-coral);
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.vet-tag {
+    display: inline-block;
+    margin: .15rem;
+    padding: .2rem .6rem;
+    border-radius: 2rem;
+    background: var(--vet-soft);
+    color: var(--vet-petrol);
+    font-size: .78rem;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    background: var(--vet-petrol-dark);
+    color: rgba(255, 255, 255, .75);
+}
+
+    .site-footer a {
+        color: rgba(255, 255, 255, .85);
+        text-decoration: none;
+    }
+
+        .site-footer a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+    .site-footer .brand {
+        color: #fff;
+        font-weight: 600;
+    }

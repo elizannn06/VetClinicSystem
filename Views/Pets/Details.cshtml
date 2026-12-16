@@ -48,7 +48,7 @@
             <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Pet.Id" class="btn btn-sm btn-primary">Aşı Ekle</a>
         </div>
 
-        <table class="table table-striped align-middle">
+        <table class="table table-striped align-middle mb-5">
             <thead>
                 <tr>
                     <th>Aşı</th>
@@ -90,6 +90,41 @@
                 @if (Model.Vaccinations.Count == 0)
                 {
                     <tr><td colspan="4" class="text-center text-muted">Henüz aşı kaydı yok.</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Muayene Geçmişi</h4>
+            <span class="text-muted small">Tamamlanan randevular ve hekim notları</span>
+        </div>
+
+        <table class="table table-striped align-top">
+            <thead>
+                <tr>
+                    <th class="text-nowrap">Tarih</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Muayene Notu</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Examinations)
+                {
+                    <tr>
+                        <td class="text-nowrap">@e.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@e.ServiceName</td>
+                        <td>@e.VeterinarianName</td>
+                        <td style="white-space:pre-line">@(string.IsNullOrWhiteSpace(e.ExaminationNote) ? "-" : e.ExaminationNote)</td>
+                        <td class="text-end">
+                            <a asp-controller="Appointments" asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Examinations.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted">Henüz tamamlanmış muayene yok.</td></tr>
                 }
             </tbody>
         </table>
