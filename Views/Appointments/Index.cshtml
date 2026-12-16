@@ -33,6 +33,8 @@
     <tbody>
         @foreach (var a in Model)
         {
+            var active = (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved) && a.StartTime > DateTime.Now;
+            var deletable = a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Rejected || a.Status == AppointmentStatus.Cancelled;
             <tr>
                 <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
                 <td>@a.PetName</td>
@@ -42,12 +44,17 @@
                 <td><span class="badge @a.Status.ToBadgeClass()">@a.Status.ToText()</span></td>
                 <td class="text-end text-nowrap">
                     <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                    @if ((a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved) && a.StartTime > DateTime.Now)
+                    @if (active)
                     {
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="d-inline"
                               onsubmit="return confirm('Randevu iptal edilsin mi?');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+                            <button type="submit" class="btn btn-sm btn-outline-warning">İptal</button>
                         </form>
+                    }
+                    @if (deletable)
+                    {
+                        <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                     }
                 </td>
             </tr>

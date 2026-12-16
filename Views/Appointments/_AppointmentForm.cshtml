@@ -1,0 +1,44 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model VetClinicSystem.Models.ViewModels.AppointmentCreateViewModel
+@{
+    var petItems = Model.Pets
+        .Select(p => new SelectListItem($"{p.Name} ({p.Species})", p.Id.ToString())).ToList();
+    var serviceItems = Model.Services
+        .Select(s => new SelectListItem($"{s.Name} - {s.DurationMinutes} dk - {s.Price:C}", s.Id.ToString())).ToList();
+    var vetValue = Model.Input.VeterinarianId > 0 ? Model.Input.VeterinarianId.ToString() : "";
+    var startValue = Model.Input.StartTime?.ToString("yyyy-MM-ddTHH:mm:ss") ?? "";
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Input.PetId" class="form-label">Evcil Hayvan</label>
+        <select asp-for="Input.PetId" asp-items="petItems" class="form-select">
+            <option value="0">Seçiniz</option>
+        </select>
+        <span asp-validation-for="Input.PetId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Input.ServiceId" class="form-label">Hizmet</label>
+        <select asp-for="Input.ServiceId" asp-items="serviceItems" class="form-select">
+            <option value="0">Seçiniz</option>
+        </select>
+        <span asp-validation-for="Input.ServiceId" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Date" class="form-label">Tarih</label>
+    <input asp-for="Date" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Uygun Saatler</label>
+    <div id="slots" class="text-muted">Hizmet ve tarih seçiniz.</div>
+    <div id="selectedSlot" class="mt-2 fw-bold text-success"></div>
+    <div id="slotError" class="text-danger d-none">Lütfen listeden bir saat seçiniz.</div>
+    <span asp-validation-for="Input.VeterinarianId" class="text-danger"></span>
+    <span asp-validation-for="Input.StartTime" class="text-danger"></span>
+</div>
+
+<input type="hidden" name="Input.VeterinarianId" id="vetId" value="@vetValue" />
+<input type="hidden" name="Input.StartTime" id="startTime" value="@startValue" />

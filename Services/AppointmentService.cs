@@ -75,6 +75,67 @@ public class AppointmentService(AppDbContext db, IAvailabilityService availabili
 
         return ServiceResult<AppointmentDto>.Ok((await GetByIdAsync(entity.Id, ownerId))!);
     }
+    public async Task<ServiceResult> UpdateAsync(int id, string ownerId, AppointmentInputDto input)
+    {
+        if (input.StartTime is null)
+            return ServiceResult.Fail("Randevu saati seçiniz.");
+
+        var entity = await db.Appointments
+            .FirstOrDefaultAsync(a => a.Id == id && a.Pet!.OwnerId == ownerId);
+        if (entity == null) return ServiceResult.NotFoundResult("Randevu bulunamadı.");
+
+        if (entity.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
+            return ServiceResult.Fail("Yalnızca bekleyen veya onaylanmış randevular düzenlenebilir.");
+        if (entity.StartTime <= DateTime.Now)
+            return ServiceResult.Fail("Geçmiş randevu düzenlenemez.");
+
+        // Yeni seçilen hayvan da giriş yapan üyeye ait olmalı (IDOR koruması)
+        if (!await db.Pets.AnyAsync(p => p.Id == input.PetId && p.OwnerId == ownerId))
+            return ServiceResult.NotFoundResult("Evcil hayvan bulunamadı.");
+
+        var start = input.StartTime.Value;
+        start = start.AddTicks(-(start.Ticks % TimeSpan.TicksPerMinute));
+
+        // Randevunun kendi eski saati çakışma hesabından hariç tutulur
+        var slot = await availability.ValidateSlotAsync(input.VeterinarianId, input.ServiceId, start, id);
+        if (!slot.Success) return slot;
+
+        var service = await db.Services.AsNoTracking().FirstAsync(s => s.Id == input.ServiceId);
+        var end = start.AddMinutes(service.DurationMinutes);
+
+        var petBusy = await db.Appointments.AnyAsync(a => a.Id != id && a.PetId == input.PetId
+            && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+            && start < a.EndTime && end > a.StartTime);
+        if (petBusy)
+            return ServiceResult.Fail("Bu evcil hayvanın aynı saatlerde başka bir randevusu var.");
+
+        entity.PetId = input.PetId;
+        entity.ServiceId = service.Id;
+        entity.VeterinarianId = input.VeterinarianId;
+        entity.StartTime = start;
+        entity.EndTime = end;
+        entity.DurationMinutes = service.DurationMinutes;
+        entity.Price = service.Price;
+        // Değişiklik sonrası hekimin yeniden onayı gerekir
+        entity.Status = AppointmentStatus.Pending;
+
+        await db.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
+
+    public async Task<ServiceResult> DeleteAsync(int id, string ownerId)
+    {
+        var entity = await db.Appointments
+            .FirstOrDefaultAsync(a => a.Id == id && a.Pet!.OwnerId == ownerId);
+        if (entity == null) return ServiceResult.NotFoundResult("Randevu bulunamadı.");
+
+        if (entity.Status is not (AppointmentStatus.Pending or AppointmentStatus.Rejected or AppointmentStatus.Cancelled))
+            return ServiceResult.Fail("Yalnızca bekleyen, reddedilen veya iptal edilmiş randevular silinebilir. Onaylı randevuyu önce iptal edin.");
+
+        db.Appointments.Remove(entity);
+        await db.SaveChangesAsync();
+        return ServiceResult.Ok();
+    }
 
     public async Task<ServiceResult> CancelAsync(int id, string ownerId)
     {

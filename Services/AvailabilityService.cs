@@ -73,7 +73,7 @@ public class AvailabilityService(AppDbContext db) : IAvailabilityService
         return ServiceResult.Ok();
     }
 
-    public async Task<ServiceResult<List<AvailableSlotDto>>> GetAvailableSlotsAsync(int serviceId, DateOnly date)
+    public async Task<ServiceResult<List<AvailableSlotDto>>> GetAvailableSlotsAsync(int serviceId, DateOnly date, int? ignoreAppointmentId = null)
     {
         var service = await db.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == serviceId);
         if (service == null)
@@ -92,10 +92,11 @@ public class AvailabilityService(AppDbContext db) : IAvailabilityService
         var dayStart = date.ToDateTime(TimeOnly.MinValue);
         var dayEnd = dayStart.AddDays(1);
         var busy = await db.Appointments.AsNoTracking()
-            .Where(a => a.StartTime >= dayStart && a.StartTime < dayEnd
-                     && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved))
-            .Select(a => new { a.VeterinarianId, a.StartTime, a.EndTime })
-            .ToListAsync();
+    .Where(a => a.StartTime >= dayStart && a.StartTime < dayEnd
+             && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+             && (ignoreAppointmentId == null || a.Id != ignoreAppointmentId))
+    .Select(a => new { a.VeterinarianId, a.StartTime, a.EndTime })
+    .ToListAsync();
 
         var now = DateTime.Now;
         foreach (var vet in vets)
@@ -139,7 +140,7 @@ public class AvailabilityService(AppDbContext db) : IAvailabilityService
 
         return ServiceResult<List<AvailableVeterinarianDto>>.Ok(vets);
     }
-    public async Task<ServiceResult> ValidateSlotAsync(int veterinarianId, int serviceId, DateTime start)
+    public async Task<ServiceResult> ValidateSlotAsync(int veterinarianId, int serviceId, DateTime start, int? ignoreAppointmentId = null)
     {
         var service = await db.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == serviceId);
         if (service == null) return ServiceResult.NotFoundResult("Hizmet bulunamadı.");
@@ -178,11 +179,12 @@ public class AvailabilityService(AppDbContext db) : IAvailabilityService
 
         // Bekliyor ve Onaylandı randevular saati bloklar; Reddedilen/İptal bloklamaz
         var conflict = await db.Appointments.AsNoTracking()
-            .Where(a => a.VeterinarianId == veterinarianId
-                     && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
-                     && start < a.EndTime && end > a.StartTime)
-            .Select(a => new { a.StartTime, a.EndTime })
-            .FirstOrDefaultAsync();
+    .Where(a => a.VeterinarianId == veterinarianId
+             && (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+             && (ignoreAppointmentId == null || a.Id != ignoreAppointmentId)
+             && start < a.EndTime && end > a.StartTime)
+    .Select(a => new { a.StartTime, a.EndTime })
+    .FirstOrDefaultAsync();
         if (conflict != null)
             return ServiceResult.Fail(
                 $"{vet.FullName} için {conflict.StartTime:HH:mm}-{conflict.EndTime:HH:mm} arasında başka bir randevu var.");

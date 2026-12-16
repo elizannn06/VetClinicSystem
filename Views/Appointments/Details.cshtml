@@ -2,12 +2,23 @@
 @model VetClinicSystem.DTOs.AppointmentDto
 @{
     ViewData["Title"] = "Randevu Detayı";
+    var active = (Model.Status == AppointmentStatus.Pending || Model.Status == AppointmentStatus.Approved) && Model.StartTime > DateTime.Now;
+    var deletable = Model.Status == AppointmentStatus.Pending || Model.Status == AppointmentStatus.Rejected || Model.Status == AppointmentStatus.Cancelled;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Randevu Detayı</h2>
     <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
 </div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
 
 <dl class="row">
     <dt class="col-sm-3">Durum</dt>
@@ -28,10 +39,15 @@
     <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.ExaminationNote) ? "-" : Model.ExaminationNote)</dd>
 </dl>
 
-@if ((Model.Status == AppointmentStatus.Pending || Model.Status == AppointmentStatus.Approved) && Model.StartTime > DateTime.Now)
+@if (active)
 {
-    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
           onsubmit="return confirm('Randevu iptal edilsin mi?');">
-        <button type="submit" class="btn btn-danger">Randevuyu İptal Et</button>
+        <button type="submit" class="btn btn-warning">Randevuyu İptal Et</button>
     </form>
+}
+@if (deletable)
+{
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Sil</a>
 }

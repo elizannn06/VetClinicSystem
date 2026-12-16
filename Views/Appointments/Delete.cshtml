@@ -1,0 +1,28 @@
+﻿@using VetClinicSystem.Models.Enums
+@model VetClinicSystem.DTOs.AppointmentDto
+@{
+    ViewData["Title"] = "Randevuyu Sil";
+}
+
+<h2 class="mb-3">Randevuyu Sil</h2>
+<div class="alert alert-warning">
+    Bu randevuyu silmek istediğinize emin misiniz? Yalnızca bekleyen, reddedilen veya iptal edilmiş randevular silinebilir.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><span class="badge @Model.Status.ToBadgeClass()">@Model.Status.ToText()</span></dd>
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.PetName</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.ServiceName</dd>
+    <dt class="col-sm-3">Hekim</dt>
+    <dd class="col-sm-9">@Model.VeterinarianName</dd>
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

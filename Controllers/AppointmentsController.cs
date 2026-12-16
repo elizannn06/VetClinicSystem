@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VetClinicSystem.Data;
 using VetClinicSystem.DTOs;
+using VetClinicSystem.Models.Enums;
 using VetClinicSystem.Models.ViewModels;
 using VetClinicSystem.Services;
 
@@ -55,11 +56,90 @@ public class AppointmentsController(
         return View(model);
     }
 
-    // Randevu formundaki saat listesi için JSON döner
     [HttpGet]
-    public async Task<IActionResult> Slots(int serviceId, DateOnly date)
+    public async Task<IActionResult> Edit(int id)
     {
-        var result = await availability.GetAvailableSlotsAsync(serviceId, date);
+        var appointment = await appointments.GetByIdAsync(id, UserId);
+        if (appointment == null) return NotFound();
+
+        var editable = appointment.Status is AppointmentStatus.Pending or AppointmentStatus.Approved
+                       && appointment.StartTime > DateTime.Now;
+        if (!editable)
+        {
+            TempData["Error"] = "Bu randevu düzenlenemez.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var model = new AppointmentCreateViewModel
+        {
+            AppointmentId = id,
+            Input = new AppointmentInputDto
+            {
+                PetId = appointment.PetId,
+                ServiceId = appointment.ServiceId,
+                VeterinarianId = appointment.VeterinarianId,
+                StartTime = appointment.StartTime
+            },
+            Date = DateOnly.FromDateTime(appointment.StartTime)
+        };
+        await FillListsAsync(model);
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, AppointmentCreateViewModel model)
+    {
+        if (await appointments.GetByIdAsync(id, UserId) == null) return NotFound();
+
+        model.AppointmentId = id;
+        if (ModelState.IsValid)
+        {
+            var result = await appointments.UpdateAsync(id, UserId, model.Input);
+            if (result.NotFound) return NotFound();
+            if (result.Success)
+            {
+                TempData["Success"] = "Randevu güncellendi. Hekim onayı bekleniyor.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            ModelState.AddModelError(string.Empty, result.Message!);
+        }
+
+        await FillListsAsync(model);
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var appointment = await appointments.GetByIdAsync(id, UserId);
+        return appointment == null ? NotFound() : View(appointment);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var result = await appointments.DeleteAsync(id, UserId);
+        if (result.NotFound) return NotFound();
+
+        if (result.Success)
+        {
+            TempData["Success"] = "Randevu silindi.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["Error"] = result.Message;
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Slots(int serviceId, DateOnly date, int? appointmentId)
+    {
+        // Düzenlenen randevunun kendi saati yalnızca randevu üyeye aitse boş sayılır
+        int? ignore = null;
+        if (appointmentId.HasValue && await appointments.GetByIdAsync(appointmentId.Value, UserId) != null)
+            ignore = appointmentId;
+
+        var result = await availability.GetAvailableSlotsAsync(serviceId, date, ignore);
         return result.NotFound ? NotFound(result.Message) : Json(result.Data);
     }
 

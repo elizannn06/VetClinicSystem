@@ -1,0 +1,24 @@
+﻿@model VetClinicSystem.Models.ViewModels.AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Randevuyu Düzenle";
+}
+
+<h2 class="mb-3">Randevuyu Düzenle</h2>
+<div class="alert alert-info">Değişiklik sonrası randevu yeniden <strong>Bekliyor</strong> durumuna döner ve hekim onayı gerekir.</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit" asp-route-id="@Model.AppointmentId" method="post" id="apptForm"
+              data-appointment-id="@Model.AppointmentId">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <partial name="_AppointmentForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Details" asp-route-id="@Model.AppointmentId" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_AppointmentScripts" />
+}
